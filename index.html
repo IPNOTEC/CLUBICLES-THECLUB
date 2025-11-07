@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLUBICLES Business Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --futuristic-blue: #00c8ff;
+            --futuristic-purple: #8a2be2;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--futuristic-blue), var(--futuristic-purple));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--futuristic-blue);
+            font-weight: 600;
+            color: var(--futuristic-blue);
+        }
+        
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background: var(--glass-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--futuristic-blue);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 10px;
+            font-size: 1.6rem;
+        }
+        
+        .info-box {
+            background: rgba(52, 152, 219, 0.2);
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .danger-box {
+            background: rgba(231, 76, 60, 0.2);
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .warning-box {
+            background: rgba(243, 156, 18, 0.2);
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .success-box {
+            background: rgba(46, 204, 113, 0.2);
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .business-points {
+            list-style-type: none;
+        }
+        
+        .business-points li {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .business-points li:before {
+            content: "•";
+            color: var(--futuristic-blue);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .metric {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease;
+        }
+        
+        .metric:hover {
+            transform: scale(1.05);
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--futuristic-blue);
+            margin: 10px 0;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .metric-highlight {
+            background: linear-gradient(135deg, var(--futuristic-blue), var(--futuristic-purple));
+            color: white;
+        }
+        
+        .metric-highlight .metric-value {
+            color: white;
+        }
+        
+        .metric-highlight .metric-label {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .comparison-table th {
+            background-color: rgba(0, 0, 0, 0.3);
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .recommendation-badge {
+            background: var(--success);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--futuristic-blue);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--futuristic-blue), var(--futuristic-purple));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .results {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--glass-border);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .highlight {
+            font-weight: 700;
+            color: var(--futuristic-blue);
+            font-size: 1.1rem;
+        }
+        
+        .value-highlight {
+            font-weight: 700;
+            color: var(--success);
+            font-size: 1.2rem;
+        }
+        
+        .warning {
+            color: var(--warning);
+            font-weight: 500;
+        }
+        
+        .error {
+            color: var(--danger);
+            font-weight: 500;
+        }
+        
+        .step-container {
+            counter-reset: step-counter;
+            margin-top: 20px;
+        }
+        
+        .step-item {
+            display: flex;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--futuristic-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .step-content {
+            flex: 1;
+            padding-bottom: 15px;
+            border-left: 2px solid var(--futuristic-blue);
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .step-item:last-child .step-content {
+            border-left: none;
+        }
+        
+        .step-content::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--futuristic-blue);
+        }
+        
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--futuristic-blue);
+        }
+        
+        .journey-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .journey-step {
+            background: var(--glass-bg);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .journey-step::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--futuristic-blue), var(--futuristic-purple));
+        }
+        
+        .journey-step.completed {
+            background: rgba(46, 204, 113, 0.1);
+        }
+        
+        .journey-step.active {
+            background: rgba(52, 152, 219, 0.2);
+            border-color: var(--futuristic-blue);
+        }
+        
+        .journey-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .journey-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--futuristic-blue);
+        }
+        
+        .journey-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: rgba(243, 156, 18, 0.3);
+            color: var(--warning);
+        }
+        
+        .status-active {
+            background: rgba(52, 152, 219, 0.3);
+            color: var(--secondary);
+        }
+        
+        .status-completed {
+            background: rgba(46, 204, 113, 0.3);
+            color: var(--success);
+        }
+        
+        .journey-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .journey-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .journey-btn.primary {
+            background: linear-gradient(135deg, var(--futuristic-blue), var(--futuristic-purple));
+            color: white;
+        }
+        
+        .journey-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .journey-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .chart-container {
+            background: var(--glass-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--futuristic-blue);
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .comparison-table {
+                font-size: 0.9rem;
+            }
+            
+            .comparison-table th, .comparison-table td {
+                padding: 8px 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: center;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            
+            .tab.active {
+                border-bottom: 3px solid var(--futuristic-blue);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>CLUBICLES Business Dashboard</h1>
+            <p class="subtitle">CoWorking Space Aggregator Platform - Complete Business Analysis & Investment Journey</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="model">Business Model</div>
+            <div class="tab" data-tab="calculator">Financial Calculator</div>
+            <div class="tab" data-tab="risks">Risk Analysis</div>
+            <div class="tab" data-tab="validation">Model Validation</div>
+            <div class="tab" data-tab="investment">Investment Recommendation</div>
+            <div class="tab" data-tab="journey">User Journey</div>
+        </div>
+        
+        <div class="tab-content active" id="model-tab">
+            <div class="dashboard-content">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-lightbulb"></i> Core Business Concept</h2>
+                    <div class="info-box">
+                        <p><strong>CLUBICLES</strong> is a CoWorking space aggregator platform that brings collective collaboration to the coworking industry.</p>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-title">Business Model Overview</div>
+                        <canvas id="businessModelChart"></canvas>
+                    </div>
+                    
+                    <ul class="business-points">
+                        <li><strong>Membership model</strong> with 1-year commitment and ₹10,000 early withdrawal fee</li>
+                        <li><strong>Platform fee</strong> of 7% on all transactions</li>
+                        <li><strong>Member ownership</strong> - collectively owning 7% of CLUBICLES valuation</li>
+                        <li><strong>Deposit requirement</strong> of ₹1 lakh to maintain active membership</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-question-circle"></i> Critical Questions</h2>
+                    
+                    <div class="critical-question">
+                        <div class="question-title">1. Market Positioning & Differentiation</div>
+                        <div class="question-content">
+                            How does CLUBICLES differentiate from existing coworking aggregators? What unique value proposition justifies the ₹1 lakh deposit requirement?
+                        </div>
+                    </div>
+                    
+                    <div class="critical-question">
+                        <div class="question-title">2. Membership Value Proposition</div>
+                        <div class="question-content">
+                            Why would members commit ₹1 lakh + 7% transaction fees instead of direct arrangements with coworking spaces? How does the 7% ownership share create tangible value?
+                        </div>
+                    </div>
+                    
+                    <div class="critical-question">
+                        <div class="question-title">3. Platform Sustainability</div>
+                        <div class="question-content">
+                            With only 7% platform fee, how will CLUBICLES cover operational costs, sales, marketing, and technology development while remaining competitive?
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-balance-scale"></i> Key Assumptions</h2>
+                    
+                    <div class="assumptions-list">
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-users"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Market Adoption</div>
+                                <div>Sufficient coworking spaces and users will join the platform to create network effects.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Pricing Acceptance</div>
+                                <div>Users will accept 7% platform fee + ₹1 lakh deposit as fair value exchange.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-chart-line"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Valuation Growth</div>
+                                <div>Company valuation will grow sufficiently to make the 7% ownership share valuable.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="calculator-tab">
+            <div class="dashboard-content">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-calculator"></i> Financial Calculator</h2>
+                    
+                    <div class="input-group">
+                        <label for="membershipDuration">Membership Duration (months)</label>
+                        <input type="number" id="membershipDuration" min="1" max="36" value="12">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="transactionValue">Monthly Transaction Value (₹)</label>
+                        <input type="number" id="transactionValue" min="10000" value="50000">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="companyValuation">CLUBICLES Company Valuation (₹)</label>
+                        <input type="number" id="companyValuation" min="1000000" value="5000000">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="totalMembers">Total Number of Members</label>
+                        <input type="number" id="totalMembers" min="1" value="100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="depositAmount">Deposit Amount (₹)</label>
+                        <input type="number" id="depositAmount" min="100000" value="100000">
+                    </div>
+                    
+                    <button class="btn" id="calculateBtn">Calculate Values</button>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-chart-bar"></i> Financial Analysis</h2>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <div class="metric-label">Platform Fee</div>
+                            <div class="metric-value" id="platformFee">₹0</div>
+                            <div class="metric-label">7% of transactions</div>
+                        </div>
+                        
+                        <div class="metric">
+                            <div class="metric-label">Member Ownership</div>
+                            <div class="metric-value" id="memberOwnership">₹0</div>
+                            <div class="metric-label">7% of valuation</div>
+                        </div>
+                        
+                        <div class="metric metric-highlight">
+                            <div class="metric-label">Value per Member</div>
+                            <div class="metric-value" id="valuePerMember">₹0</div>
+                            <div class="metric-label">Ownership share</div>
+                        </div>
+                        
+                        <div class="metric">
+                            <div class="metric-label">Withdrawal Status</div>
+                            <div class="metric-value" id="withdrawalStatus">-</div>
+                            <div class="metric-label" id="withdrawalLabel">Based on duration</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-title">Investment Value Breakdown</div>
+                        <canvas id="investmentChart"></canvas>
+                    </div>
+                    
+                    <div class="results">
+                        <h3>Detailed Calculations</h3>
+                        
+                        <div class="result-item">
+                            <span>Platform Fee (7% of transactions):</span>
+                            <span id="platformFeeDetail">₹0</span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span>Total Member Ownership (7% of valuation):</span>
+                            <span id="totalOwnershipDetail">₹0</span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span>Individual Member Ownership Share:</span>
+                            <span id="individualOwnershipDetail">₹0</span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span>Withdrawal Fee Applicable:</span>
+                            <span id="withdrawalFeeDetail">No</span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span>Membership Status:</span>
+                            <span id="membershipStatusDetail">Active</span>
+                        </div>
+                        
+                        <div class="result-item highlight">
+                            <span>Value of ₹1 Lakh Deposit:</span>
+                            <span class="value-highlight" id="depositValue">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="risks-tab">
+            <div class="dashboard-content">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-exclamation-triangle"></i> Risk Assessment</h2>
+                    
+                    <div class="chart-container">
+                        <div class="chart-title">Risk Distribution</div>
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                    
+                    <div class="danger-box">
+                        <p><strong>Market Risks</strong></p>
+                        <ul class="business-points">
+                            <li>Low adoption by both coworking spaces and users</li>
+                            <li>Strong competition from established players</li>
+                            <li>Pricing pressure reducing platform fees</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="warning-box">
+                        <p><strong>Financial Risks</strong></p>
+                        <ul class="business-points">
+                            <li>Insufficient cash flow to sustain operations</li>
+                            <li>High customer acquisition costs</li>
+                            <li>Valuation not meeting expectations</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-box">
+                        <p><strong>Operational Risks</strong></p>
+                        <ul class="business-points">
+                            <li>Technology platform failures or security breaches</li>
+                            <li>Difficulty in managing distributed coworking relationships</li>
+                            <li>Regulatory challenges with ownership model</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-chart-pie"></i> Risk Mitigation Strategies</h2>
+                    
+                    <div class="assumptions-list">
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-search"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Market Validation</div>
+                                <div>Conduct thorough market research and pilot programs before full launch.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-layer-group"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Phased Approach</div>
+                                <div>Start with limited geographic market and expand gradually.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-handshake"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Partnership Strategy</div>
+                                <div>Form strategic partnerships with established players.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-money-bill-wave"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Financial Buffer</div>
+                                <div>Secure adequate funding to cover 18-24 months of operations.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="validation-tab">
+            <div class="dashboard-content">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-check-circle"></i> Business Model Validation</h2>
+                    
+                    <div class="chart-container">
+                        <div class="chart-title">Validation Status</div>
+                        <canvas id="validationChart"></canvas>
+                    </div>
+                    
+                    <div class="validation-item validation-valid">
+                        <div class="validation-icon"><i class="fas fa-check"></i></div>
+                        <div>
+                            <strong>Problem Validation:</strong> Coworking space discovery and booking fragmentation is a recognized problem
+                        </div>
+                    </div>
+                    
+                    <div class="validation-item validation-warning">
+                        <div class="validation-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div>
+                            <strong>Solution Validation:</strong> Deposit-based ownership model needs customer validation
+                        </div>
+                    </div>
+                    
+                    <div class="validation-item validation-invalid">
+                        <div class="validation-icon"><i class="fas fa-times"></i></div>
+                        <div>
+                            <strong>Market Size Validation:</strong> Target market size and willingness to pay need verification
+                        </div>
+                    </div>
+                    
+                    <div class="validation-item validation-warning">
+                        <div class="validation-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div>
+                            <strong>Business Model Validation:</strong> Revenue model sustainability needs stress testing
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-road"></i> Next Steps & Recommendations</h2>
+                    
+                    <div class="assumptions-list">
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-1"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Phase 1: Validation (Months 1-3)</div>
+                                <div>Conduct customer interviews, build waiting list, create business partnerships.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-2"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Phase 2: MVP (Months 4-6)</div>
+                                <div>Launch minimal product in limited market, test pricing, refine model.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="assumption-item">
+                            <div class="assumption-icon"><i class="fas fa-3"></i></div>
+                            <div class="assumption-content">
+                                <div class="assumption-title">Phase 3: Scaling (Months 7-12)</div>
+                                <div>Expand to new markets, optimize operations, prepare for growth funding.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="investment-tab">
+            <div class="dashboard-content">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-chart-line"></i> Investment Instrument Analysis</h2>
+                    
+                    <div class="success-box">
+                        <p><strong>RECOMMENDED INSTRUMENT:</strong> Compulsorily Convertible Preference Shares (CCPS)</p>
+                    </div>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Instrument</th>
+                                <th>Suitability</th>
+                                <th>Pros</th>
+                                <th>Cons</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Equity Shares</td>
+                                <td>Medium</td>
+                                <td>Simple structure, clear ownership</td>
+                                <td>Immediate dilution, complex for multiple small investors</td>
+                                <td>Not ideal for 1 lakh investments</td>
+                            </tr>
+                            <tr>
+                                <td>Preference Shares</td>
+                                <td>High</td>
+                                <td>Priority in dividends, limited voting rights</td>
+                                <td>Less attractive to investors seeking growth</td>
+                                <td>Good alternative</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CCPS</strong></td>
+                                <td><strong>Very High</strong></td>
+                                <td>Flexible conversion, liquidation preference, anti-dilution protection</td>
+                                <td>More complex legal structure</td>
+                                <td><span class="recommendation-badge">RECOMMENDED</span></td>
+                            </tr>
+                            <tr>
+                                <td>Convertible Notes</td>
+                                <td>Medium</td>
+                                <td>Delays valuation, simple for early stage</td>
+                                <td>Debt instrument, requires DPIIT recognition</td>
+                                <td>Good for early stage</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-users"></i> Collective Ownership Structure</h2>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <div class="metric-label">Individual Investment</div>
+                            <div class="metric-value">₹1 Lakh</div>
+                            <div class="metric-label">Per member</div>
+                        </div>
+                        
+                        <div class="metric">
+                            <div class="metric-label">Collective Ownership</div>
+                            <div class="metric-value">7%</div>
+                            <div class="metric-label">Of CLUBICLES equity</div>
+                        </div>
+                        
+                        <div class="metric metric-highlight">
+                            <div class="metric-label">Ownership per Member</div>
+                            <div class="metric-value" id="perMemberOwnership">0.07%</div>
+                            <div class="metric-label">Based on 100 members</div>
+                        </div>
+                        
+                        <div class="metric">
+                            <div class="metric-label">Valuation Impact</div>
+                            <div class="metric-value">₹1.43 Cr</div>
+                            <div class="metric-label">Implied valuation</div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="memberCount">Number of Members in Collective</label>
+                        <input type="number" id="memberCount" min="1" max="1000" value="100">
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-title">Ownership Distribution</div>
+                        <canvas id="ownershipChart"></canvas>
+                    </div>
+                    
+                    <div class="results">
+                        <div class="result-item">
+                            <span>Total Collective Investment:</span>
+                            <span id="totalInvestment">₹1,00,00,000</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Ownership Share per Member:</span>
+                            <span id="ownershipPerMember">0.07%</span>
+                        </div>
+                        <div class="result-item highlight">
+                            <span>Implied CLUBICLES Valuation:</span>
+                            <span class="value-highlight" id="impliedValuation">₹14,28,57,143</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="journey-tab">
+            <div class="dashboard-content">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-road"></i> User Journey Emulation</h2>
+                    <p>Experience the complete journey of joining the 7% CLUB and becoming a CLUBICLES investor.</p>
+                    
+                    <div class="journey-container">
+                        <div class="journey-step active" id="step1">
+                            <div class="journey-header">
+                                <div class="journey-title">Step 1: Join 7% CLUB</div>
+                                <div class="journey-status status-active">Active</div>
+                            </div>
+                            <div class="journey-content">
+                                <p>Invest ₹100,001 to join the exclusive 7% CLUB and become a co-owner of CLUBICLES.</p>
+                                <div class="metrics-grid">
+                                    <div class="metric">
+                                        <div class="metric-label">Investment</div>
+                                        <div class="metric-value">₹100,001</div>
+                                        <div class="metric-label">Total Amount</div>
+                                    </div>
+                                    <div class="metric">
+                                        <div class="metric-label">Ownership</div>
+                                        <div class="metric-value">7%</div>
+                                        <div class="metric-label">Collective Share</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="journey-actions">
+                                <button class="journey-btn primary" onclick="completeStep(1)">Join Now</button>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step" id="step2">
+                            <div class="journey-header">
+                                <div class="journey-title">Step 2: CLUBICLES BASIC Networking</div>
+                                <div class="journey-status status-pending">Pending</div>
+                            </div>
+                            <div class="journey-content">
+                                <p>Pay ₹1,001 for CLUBICLES BASIC Networking membership - mandatory for all investors.</p>
+                                <div class="info-box">
+                                    <p>This membership provides access to our exclusive investor network and community events.</p>
+                                </div>
+                            </div>
+                            <div class="journey-actions">
+                                <button class="journey-btn secondary" onclick="completeStep(2)">Pay Membership Fee</button>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step" id="step3">
+                            <div class="journey-header">
+                                <div class="journey-title">Step 3: Express Interest & KYC</div>
+                                <div class="journey-status status-pending">Pending</div>
+                            </div>
+                            <div class="journey-content">
+                                <p>Express your formal interest to invest and complete the KYC (Know Your Customer) process.</p>
+                                <div class="input-group">
+                                    <label for="fullName">Full Name</label>
+                                    <input type="text" id="fullName" placeholder="Enter your full name">
+                                </div>
+                                <div class="input-group">
+                                    <label for="panNumber">PAN Number</label>
+                                    <input type="text" id="panNumber" placeholder="Enter your PAN number">
+                                </div>
+                                <div class="input-group">
+                                    <label for="aadhaarNumber">Aadhaar Number</label>
+                                    <input type="text" id="aadhaarNumber" placeholder="Enter your Aadhaar number">
+                                </div>
+                            </div>
+                            <div class="journey-actions">
+                                <button class="journey-btn secondary" onclick="completeStep(3)">Submit KYC Details</button>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step" id="step4">
+                            <div class="journey-header">
+                                <div class="journey-title">Step 4: Review Agreements & Documents</div>
+                                <div class="journey-status status-pending">Pending</div>
+                            </div>
+                            <div class="journey-content">
+                                <p>CLUBICLES will provide all necessary agreements and legal documents for your review.</p>
+                                <div class="assumptions-list">
+                                    <div class="assumption-item">
+                                        <div class="assumption-icon"><i class="fas fa-file-contract"></i></div>
+                                        <div class="assumption-content">
+                                            <div class="assumption-title">CCPS Subscription Agreement</div>
+                                            <div>Terms of investment, conversion, and rights</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="assumption-item">
+                                        <div class="assumption-icon"><i class="fas fa-handshake"></i></div>
+                                        <div class="assumption-content">
+                                            <div class="assumption-title">Collective Ownership Agreement</div>
+                                            <div>Governs the 7% collective ownership structure</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="assumption-item">
+                                        <div class="assumption-icon"><i class="fas fa-users-cog"></i></div>
+                                        <div class="assumption-content">
+                                            <div class="assumption-title">Shareholders Agreement</div>
+                                            <div>Defines rights and obligations of all shareholders</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="journey-actions">
+                                <button class="journey-btn secondary" onclick="completeStep(4)">Review Documents</button>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step" id="step5">
+                            <div class="journey-header">
+                                <div class="journey-title">Step 5: Digital Signatures & Transfer</div>
+                                <div class="journey-status status-pending">Pending</div>
+                            </div>
+                            <div class="journey-content">
+                                <p>Complete the digital signing of all agreements and transfer the remaining ₹99,000 investment.</p>
+                                <div class="warning-box">
+                                    <p>Ensure you have reviewed all documents thoroughly before proceeding with digital signatures.</p>
+                                </div>
+                                <div class="metrics-grid">
+                                    <div class="metric">
+                                        <div class="metric-label">Amount Paid</div>
+                                        <div class="metric-value">₹1,001</div>
+                                        <div class="metric-label">Membership Fee</div>
+                                    </div>
+                                    <div class="metric">
+                                        <div class="metric-label">Remaining Balance</div>
+                                        <div class="metric-value">₹99,000</div>
+                                        <div class="metric-label">To be transferred</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="journey-actions">
+                                <button class="journey-btn secondary" onclick="completeStep(5)">Sign & Transfer</button>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step" id="step6">
+                            <div class="journey-header">
+                                <div class="journey-title">Step 6: SCOUT TEAM Agreement (Optional)</div>
+                                <div class="journey-status status-pending">Pending</div>
+                            </div>
+                            <div class="journey-content">
+                                <p>If joining the SCOUT TEAM, sign the additional agreement for safe riding and responsible behavior.</p>
+                                <div class="info-box">
+                                    <p>SCOUT TEAM members receive additional benefits including access to exclusive events and networking opportunities.</p>
+                                </div>
+                                <div class="input-group">
+                                    <label>
+                                        <input type="checkbox" id="scoutTeam"> I want to join the SCOUT TEAM
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="journey-actions">
+                                <button class="journey-btn secondary" onclick="completeStep(6)">Sign SCOUT Agreement</button>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step" id="step7">
+                            <div class="journey-header">
+                                <div class="journey-title">Step 7: Welcome Kit & Access</div>
+                                <div class="journey-status status-pending">Pending</div>
+                            </div>
+                            <div class="journey-content">
+                                <p>Receive your Welcome Kit including bikes, dash cam, rider gear, and branding package.</p>
+                                <div class="metrics-grid">
+                                    <div class="metric">
+                                        <div class="metric-label">Welcome Kit</div>
+                                        <div class="metric-value">Included</div>
+                                        <div class="metric-label">Bikes & Gear</div>
+                                    </div>
+                                    <div class="metric">
+                                        <div class="metric-label">Dashboard Access</div>
+                                        <div class="metric-value">Active</div>
+                                        <div class="metric-label">24/7 Portal</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="journey-actions">
+                                <button class="journey-btn primary" onclick="completeStep(7)">Access Dashboard</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-tachometer-alt"></i> CLUBICLES CLUB DASHBOARD</h2>
+                    <p>After completing the investment journey, you'll gain access to the exclusive CLUBICLES CLUB Dashboard.</p>
+                    
+                    <div class="info-box">
+                        <p><strong>Dashboard Features:</strong></p>
+                        <ul class="business-points">
+                            <li>Real-time investment performance tracking</li>
+                            <li>Exclusive networking events calendar</li>
+                            <li>Member-only coworking space deals</li>
+                            <li>Community forums and discussion boards</li>
+                            <li>Investment documents and updates</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="journey-actions">
+                        <button class="journey-btn primary" onclick="window.open('https://clubicles-club.vercel.app/', '_blank')">Visit Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize all charts
+            initializeCharts();
+            
+            // Tab functionality
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to current tab and content
+                    this.classList.add('active');
+                    document.getElementById(tabId + '-tab').classList.add('active');
+                });
+            });
+            
+            // Collective ownership calculator
+            const memberCountInput = document.getElementById('memberCount');
+            memberCountInput.addEventListener('input', updateCollectiveOwnership);
+            
+            function updateCollectiveOwnership() {
+                const memberCount = parseInt(memberCountInput.value) || 1;
+                const individualInvestment = 100000; // ₹1 Lakh
+                const collectiveOwnership = 7; // 7%
+                
+                const totalInvestment = individualInvestment * memberCount;
+                const ownershipPerMember = collectiveOwnership / memberCount;
+                const impliedValuation = (totalInvestment / collectiveOwnership) * 100;
+                
+                document.getElementById('totalInvestment').textContent = '₹' + totalInvestment.toLocaleString();
+                document.getElementById('ownershipPerMember').textContent = ownershipPerMember.toFixed(2) + '%';
+                document.getElementById('impliedValuation').textContent = '₹' + Math.round(impliedValuation).toLocaleString();
+                document.getElementById('perMemberOwnership').textContent = ownershipPerMember.toFixed(2) + '%';
+                
+                // Update ownership chart
+                updateOwnershipChart(memberCount);
+            }
+            
+            // Initialize calculations
+            updateCollectiveOwnership();
+            
+            // Calculator functionality
+            const calculateBtn = document.getElementById('calculateBtn');
+            calculateBtn.addEventListener('click', calculateValues);
+            
+            // Calculate initial values on page load
+            calculateValues();
+            
+            function calculateValues() {
+                // Get input values
+                const membershipDuration = parseInt(document.getElementById('membershipDuration').value);
+                const transactionValue = parseInt(document.getElementById('transactionValue').value);
+                const companyValuation = parseInt(document.getElementById('companyValuation').value);
+                const totalMembers = parseInt(document.getElementById('totalMembers').value);
+                const depositAmount = parseInt(document.getElementById('depositAmount').value);
+                
+                // Calculations
+                const platformFee = transactionValue * 0.07;
+                const totalMemberOwnership = companyValuation * 0.07;
+                const individualOwnership = totalMemberOwnership / totalMembers;
+                const withdrawalFeeApplicable = membershipDuration < 12;
+                const withdrawalFee = withdrawalFeeApplicable ? 10000 : 0;
+                const membershipActive = depositAmount >= 100000;
+                
+                // Calculate value of 1 lakh deposit
+                // This includes the ownership value minus any applicable withdrawal fees
+                let depositValue = individualOwnership;
+                if (!membershipActive) {
+                    depositValue = 0;
+                } else if (withdrawalFeeApplicable) {
+                    depositValue = Math.max(0, individualOwnership - withdrawalFee);
+                }
+                
+                // Update display values
+                document.getElementById('platformFee').textContent = '₹' + platformFee.toLocaleString();
+                document.getElementById('memberOwnership').textContent = '₹' + Math.round(totalMemberOwnership).toLocaleString();
+                document.getElementById('valuePerMember').textContent = '₹' + Math.round(individualOwnership).toLocaleString();
+                
+                document.getElementById('platformFeeDetail').textContent = '₹' + platformFee.toLocaleString();
+                document.getElementById('totalOwnershipDetail').textContent = '₹' + Math.round(totalMemberOwnership).toLocaleString();
+                document.getElementById('individualOwnershipDetail').textContent = '₹' + Math.round(individualOwnership).toLocaleString();
+                document.getElementById('withdrawalFeeDetail').textContent = withdrawalFeeApplicable ? 'Yes (₹10,000)' : 'No';
+                document.getElementById('membershipStatusDetail').textContent = membershipActive ? 'Active' : 'Inactive (Deposit < ₹1 Lakh)';
+                document.getElementById('depositValue').textContent = '₹' + Math.round(depositValue).toLocaleString();
+                
+                // Update withdrawal status
+                const withdrawalStatus = document.getElementById('withdrawalStatus');
+                const withdrawalLabel = document.getElementById('withdrawalLabel');
+                
+                if (membershipDuration < 12) {
+                    withdrawalStatus.textContent = 'Early';
+                    withdrawalStatus.className = 'metric-value warning';
+                    withdrawalLabel.textContent = '₹10,000 fee applies';
+                } else {
+                    withdrawalStatus.textContent = 'Eligible';
+                    withdrawalStatus.className = 'metric-value';
+                    withdrawalLabel.textContent = 'No withdrawal fee';
+                }
+                
+                // Update investment chart
+                updateInvestmentChart(platformFee, individualOwnership, depositValue);
+            }
+        });
+        
+        // Chart initialization
+        function initializeCharts() {
+            // Business Model Chart
+            const businessModelCtx = document.getElementById('businessModelChart').getContext('2d');
+            new Chart(businessModelCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Platform Fees', 'Membership Deposits', 'Ownership Equity'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(46, 204, 113, 0.8)',
+                            'rgba(155, 89, 182, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(46, 204, 113, 1)',
+                            'rgba(155, 89, 182, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Risk Chart
+            const riskCtx = document.getElementById('riskChart').getContext('2d');
+            new Chart(riskCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Market', 'Financial', 'Operational', 'Regulatory'],
+                    datasets: [{
+                        label: 'Risk Level',
+                        data: [75, 60, 50, 30],
+                        backgroundColor: [
+                            'rgba(231, 76, 60, 0.8)',
+                            'rgba(243, 156, 18, 0.8)',
+                            'rgba(243, 156, 18, 0.8)',
+                            'rgba(46, 204, 113, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(231, 76, 60, 1)',
+                            'rgba(243, 156, 18, 1)',
+                            'rgba(243, 156, 18, 1)',
+                            'rgba(46, 204, 113, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: 'white'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'white'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            // Validation Chart
+            const validationCtx = document.getElementById('validationChart').getContext('2d');
+            new Chart(validationCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Problem', 'Solution', 'Market Size', 'Business Model', 'Technology'],
+                    datasets: [{
+                        label: 'Validation Status',
+                        data: [85, 60, 40, 65, 90],
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        pointBackgroundColor: 'rgba(52, 152, 219, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(52, 152, 219, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: 'white'
+                            },
+                            ticks: {
+                                color: 'white',
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Initial Ownership Chart
+            updateOwnershipChart(100);
+            
+            // Initial Investment Chart
+            updateInvestmentChart(3500, 35000, 35000);
+        }
+        
+        function updateOwnershipChart(memberCount) {
+            const ownershipCtx = document.getElementById('ownershipChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (window.ownershipChartInstance) {
+                window.ownershipChartInstance.destroy();
+            }
+            
+            const collectiveOwnership = 7;
+            const individualOwnership = collectiveOwnership / memberCount;
+            const companyOwnership = 100 - collectiveOwnership;
+            
+            window.ownershipChartInstance = new Chart(ownershipCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Your Share', 'Other Members', 'Company'],
+                    datasets: [{
+                        data: [individualOwnership, collectiveOwnership - individualOwnership, companyOwnership],
+                        backgroundColor: [
+                            'rgba(0, 200, 255, 0.8)',
+                            'rgba(138, 43, 226, 0.8)',
+                            'rgba(46, 204, 113, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(0, 200, 255, 1)',
+                            'rgba(138, 43, 226, 1)',
+                            'rgba(46, 204, 113, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw.toFixed(2) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateInvestmentChart(platformFee, ownershipValue, depositValue) {
+            const investmentCtx = document.getElementById('investmentChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (window.investmentChartInstance) {
+                window.investmentChartInstance.destroy();
+            }
+            
+            window.investmentChartInstance = new Chart(investmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Platform Fee', 'Ownership Value', 'Deposit Value'],
+                    datasets: [{
+                        label: 'Value (₹)',
+                        data: [platformFee, ownershipValue, depositValue],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(46, 204, 113, 0.8)',
+                            'rgba(155, 89, 182, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(46, 204, 113, 1)',
+                            'rgba(155, 89, 182, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'white',
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'white'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // User Journey Functions
+        function completeStep(stepNumber) {
+            // Mark current step as completed
+            const currentStep = document.getElementById(`step${stepNumber}`);
+            currentStep.classList.remove('active');
+            currentStep.classList.add('completed');
+            
+            // Update status
+            const statusElement = currentStep.querySelector('.journey-status');
+            statusElement.textContent = 'Completed';
+            statusElement.className = 'journey-status status-completed';
+            
+            // If there's a next step, activate it
+            const nextStep = document.getElementById(`step${stepNumber + 1}`);
+            if (nextStep) {
+                nextStep.classList.add('active');
+                
+                // Update status of next step
+                const nextStatusElement = nextStep.querySelector('.journey-status');
+                nextStatusElement.textContent = 'Active';
+                nextStatusElement.className = 'journey-status status-active';
+            }
+            
+            // If this is the last step, show completion message
+            if (stepNumber === 7) {
+                setTimeout(() => {
+                    alert('Congratulations! You have successfully completed the CLUBICLES investment journey. Welcome to the 7% CLUB!');
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
